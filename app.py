@@ -224,7 +224,7 @@ st.divider()
 
 # Full-Width 3-Column Metrics Row
 col1, col2, col3 = st.columns(3, gap="large")
-col1.metric("🔮 Neural Network Accuracy", "98.5%", "+21% vs Baseline")
+col1.metric("🔮 Neural Network Accuracy", "99%", "+21% vs Baseline")
 col2.metric("🏰 Hogwarts Student Registry", "1,000 Students", "80% Train / 20% Test")
 col3.metric("✨ Enchanted Weights", "37 Parameters", "Hidden Layer: 6 Neurons")
 
