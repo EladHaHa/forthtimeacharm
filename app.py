@@ -265,8 +265,8 @@ with right_panel:
             "Logistic Regression (Keras)",
             "Neural Network (Gryffindor Net)"
         ],
-        "Train Accuracy": ["77.5%", "98.25%", "98.5%"],
-        "Test Accuracy": ["77.5%", "98.5%", "98.5%"],
+        "Train Accuracy": ["77.5%", "98.25%", "98.9%"],
+        "Test Accuracy": ["77.5%", "98.5%", "99%"],
         "Weights": [0, 5, 37]
     })
     st.table(df)
