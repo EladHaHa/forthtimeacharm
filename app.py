@@ -44,8 +44,16 @@ footer{padding:3vw 7vw 6vw}
 @media(max-width:700px){#profile{grid-template-columns:1fr}#seal{width:80vw;margin:auto}#score{font-size:14vw}#answer{font-size:11vw}#cue{font-size:11px}nav{font-size:10px}h1{top:32%;font-size:21vw}dl{columns:1}}
 #hat{position:absolute;top:50%;left:50%;width:min(41vw,59vh);cursor:grab;touch-action:pan-y;will-change:transform;user-select:none}
 @media(max-width:700px){#hat{width:min(72vw,39vh)}}
+
+:root{--credit:clamp(56px,8vh,84px)}
+#credit{position:fixed;inset:0 0 auto;z-index:1000;height:var(--credit);display:grid;place-items:center;color:#fff1cd;background:#190e22;border-bottom:3px solid #ff563d;font:900 min(7.6vw,4.9vh,48px)/1 Arial,sans-serif;white-space:nowrap}
+nav{top:calc(var(--credit) + 12px)}
+#question{top:calc(var(--credit) + 38px)}
+#profile{scroll-margin-top:var(--credit)}
+@media(max-width:700px){h1{top:max(32%,calc(var(--credit) + 32px + 19vw))}}
+@media(max-height:520px){nav{display:none}h1{font-size:min(16vw,19vh);top:50%}}
 </style>
-<section id="intro"><header>
+<div id="credit" lang="he" dir="rtl">כל הקרדיטים לאלעד האן</div><section id="intro"><header>
 <video muted playsinline></video><div class="veil"></div>
 <nav><span>⚡ Hogwarts / First year</span><span>Daniel Dabach</span></nav>
 <h1>SORTING<i>The Hat</i></h1><div id="question">Brave at heart?</div>
