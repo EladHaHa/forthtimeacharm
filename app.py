@@ -8,6 +8,7 @@ def html(content):
 
 html("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap');
 .stApp {background:radial-gradient(ellipse at 78% 10%,#481825,transparent 56%),#170f14;color:#faefdb}
 header[data-testid=stHeader]{background:transparent}
 .block-container{max-width:1090px;padding:4rem 5%}
@@ -73,6 +74,8 @@ header[data-testid=stHeader]{background:transparent}
 .track:after{background:#dfac54}
 .ledger th,.ledger td{border:0!important}
 .ledger{padding:12px 0}
+.stats strong,.section,.house,.score,.ledger,.verdict,.note,.stats,.stSlider label p{font-family:Outfit,'Segoe UI',Arial,sans-serif;font-style:normal;text-shadow:none}
+.house,.section,.score,.stats strong{font-weight:800;letter-spacing:-.035em}
 </style>
 """)
 
@@ -100,19 +103,68 @@ button:hover{transform:translateY(-3px)}button:active{transform:translateY(3px)}
 <main><small>⚡ HOGWARTS · DANIEL DABACH</small>
 <h1>The <em>Sorting</em><br>Hat</h1>
 <p>Will you join Gryffindor? 🦁</p>
-<button id="magic">🪄 Cast a spell</button> <button id="pause">Pause</button></main>
-<canvas id="fx"></canvas>
+<div class="hint">Drag to rotate · Scroll to zoom</div></main>
+<canvas id="fx" aria-label="3D wizard hat. Use arrow keys to rotate and plus or minus to zoom." tabindex="0"></canvas>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap');
+main{pointer-events:none;padding-top:48px}
+h1{font:900 clamp(42px,7vw,76px)/.96 Outfit,'Arial Black',Arial,sans-serif;letter-spacing:-.052em;text-shadow:0 4px 14px #100817}
+em{font-style:normal;color:#ffbb54}
+.hint{font:500 13px Outfit,Arial;color:#ffd595}
+canvas{pointer-events:auto;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+@media(max-width:550px){main{padding:60px 2%}h1{font-size:9vw}small{font-size:9px;letter-spacing:1px}p,.hint{font-size:11px}}
+</style>
 <script>
-const clips=['MOVIE0','MOVIE1'], v=document.querySelector('video'),c=document.querySelector('canvas'),ctx=c.getContext('2d'),btn=document.querySelector('#magic'),pauseBtn=document.querySelector('#pause');
-let scene=0,particles=[],stop=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){c.width=innerWidth;c.height=innerHeight}resize();onresize=resize;
-function play(){pauseBtn.textContent=stop?'Play':'Pause';if(stop)v.pause();else v.play().catch(()=>{stop=true;pauseBtn.textContent='Play'})}
-function load(){v.src='data:video/mp4;base64,'+clips[scene];v.muted=true;play()}load();
-pauseBtn.onclick=()=>{stop=!stop;play()};
-function burst(x,y,n){if(stop)return;for(let i=0;i<n;i++){let a=Math.random()*6.28,r=Math.random()*(n>3?9:2);particles.push([x,y,Math.cos(a)*r,Math.sin(a)*r,1])}}
-onpointermove=e=>burst(e.clientX,e.clientY,2);
-btn.onclick=()=>{scene=1-scene;stop=false;load();btn.textContent=scene?'🌙 Back to night':'🪄 Cast a spell';burst(innerWidth*.7,130,130)};
-function draw(){ctx.clearRect(0,0,c.width,c.height);if(stop)particles=[];for(let p of particles){p[0]+=p[2];p[1]+=p[3];p[3]+=.055;p[4]-=.025;ctx.globalAlpha=Math.max(0,p[4]);ctx.fillStyle='#ffda85';ctx.font='16px Georgia';ctx.fillText('✦',p[0],p[1])}particles=particles.filter(p=>p[4]>0);requestAnimationFrame(draw)}draw()
+const clips=['MOVIE0','MOVIE1'],v=document.querySelector('video'),c=document.querySelector('canvas'),g=c.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scene=0;
+function film(){v.src='data:video/mp4;base64,'+clips[scene];v.muted=true;if(!reduce)v.play().catch(()=>{})}
+v.loop=false;v.onended=()=>{scene=1-scene;film()};film();
+let W,H,S,X,yaw=-.35,pitch=.26,zoom=1,drag=null,velocity=0,dust=[];
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),{cos,sin}=Math;
+function resize(){W=innerWidth;H=innerHeight;let r=Math.min(devicePixelRatio,2);c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);X=W*.754;S=Math.min(1.16,W*.00167)}
+onresize=resize;resize();
+const rings=[[113,61,0],[114,56,0],[89,52,0],[62,49,0],[61,46,0],[56,24,0],[55,22,0],[51,16,-2],[56,12,-3],[46,5,0],[43,-15,3],[46,-19,3],[34,-26,2],[28,-51,6],[30,-55,7],[21,-64,14],[15,-78,25],[9,-86,44],[4,-85,58],[.1,-78,68]];
+const N=48;
+const mesh=rings.map(([r,y,x],i)=>Array.from({length:N},(_,j)=>{
+ let a=2*Math.PI*j/N,k=r*(1+.042*sin(3*a+i*.31)+.018*cos(7*a));
+ return [x+k*cos(a),y+(i<3?10:1.6)*sin(2*a+.6)+r*.028*cos(3*a),k*sin(a)]
+}));
+function rotate([x,y,z],a,b){
+ let d=z*cos(a)-x*sin(a),h=d*cos(b)-y*sin(b),f=600/(600-h);
+ return [(x*cos(a)+z*sin(a))*f,(y*cos(b)+d*sin(b))*f,h]
+}
+function hat(t){
+ let a=yaw+(reduce||drag?0:.22*sin(t)),b=pitch;
+ let rows=mesh.map(row=>row.map(p=>rotate(p,a,b))),faces=[];
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<N;j++){
+ let n=(j+1)%N,q=[rows[i][j],rows[i][n],rows[i+1][n],rows[i+1][j]];
+ let u=q[0],v=q[1],w=q[3],A=v.map((x,k)=>x-u[k]),B=w.map((x,k)=>x-u[k]);
+ let [x,y,z]=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];
+ let l=Math.max(0,(-.56*x-.76*y+.34*z)/Math.hypot(x,y,z));
+ let gold=i===3||i===5||i===0,band=i===4;
+ let color=gold?'hsl(39 83% '+(38+l*43)+'%)':band?'hsl(354 72% '+(12+l*26)+'%)':'hsl(22 50% '+(11+l*36+(j%3)*.7)+'%)';
+ faces.push([q.reduce((m,p)=>m+p[2],0),q,color])
+ }
+ faces.sort((a,b)=>a[0]-b[0]);
+ for(let [,q,color] of faces){g.beginPath();for(let p of q)g.lineTo(p[0],p[1]);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.8;g.fill();g.stroke()}
+}
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];velocity=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag){velocity=(e.clientX-drag[0])*.013;yaw+=velocity;pitch=clamp(pitch+(e.clientY-drag[1])*.008,-.4,.8);drag=[e.clientX,e.clientY]}
+if(!reduce)dust.push([e.clientX,e.clientY,1])};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+c.onwheel=e=>{if(Math.abs(e.clientX-X)<125*S){e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.65,1.24)}};
+c.ondblclick=()=>{zoom=1;yaw=-.35;pitch=.26;velocity=0};
+c.onkeydown=e=>{if(e.key==='ArrowRight')yaw+=.2;if(e.key==='ArrowLeft')yaw-=.2;if(e.key==='+')zoom=Math.min(1.24,zoom+.1);if(e.key==='-')zoom=Math.max(.65,zoom-.1)};
+let last=-100;
+function frame(ms){requestAnimationFrame(frame);if(ms-last<30)return;last=ms;
+ let t=reduce?0:ms*.0016;
+ if(!drag&&!reduce){yaw+=velocity;velocity*=.91}
+ g.clearRect(0,0,W,H);g.save();g.translate(X,168+7*sin(t));g.scale(S*zoom,S*zoom);
+ let glow=g.createRadialGradient(0,0,20,0,0,148);glow.addColorStop(0,'#ffae4799');glow.addColorStop(1,'#ffae4700');g.fillStyle=glow;g.fillRect(-150,-150,300,300);
+ hat(t);g.restore();
+ for(let p of dust){g.globalAlpha=p[2];g.fillStyle='#ffdd87';g.fillText('✦',p[0],p[1]--);p[2]-=.05}g.globalAlpha=1;dust=dust.filter(p=>p[2]>0)
+}requestAnimationFrame(frame)
 </script>
 """.replace("MOVIE0",night).replace("MOVIE1",fireworks),height=330)
 
