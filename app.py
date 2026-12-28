@@ -59,7 +59,7 @@ footer{padding:3vw 7vw 6vw}
 <form></form><button>↺ Reset profile</button></div>
 <div id="seal" aria-live="polite"><small>✦ THE HAT SAYS ✦</small><div id="answer"></div><div id="score"></div><small>Gryffindor probability</small></div></article>
 <div class="run">4 INPUTS ✦ 6 NEURONS ✦ 1 OUTPUT ✦ 4 INPUTS ✦ 6 NEURONS ✦ 1 OUTPUT ✦</div>
-<div dir="rtl" lang="he" style="text-align:center;font:50px Arial;color:#cabcd2;padding:0 0 22px">כל הקרדיטים לאלעד האן שבטוב ליבו יצר את האתר למרות שהוא לא מזדהה עם התוכן או העיצוב</div>
+<div dir="rtl" lang="he" style="text-align:center;font:150px Arial;color:#cabcd2;padding:0 0 22px">כל הקרדיטים לאלעד האן שבטוב ליבו יצר את האתר למרות שהוא לא מזדהה עם התוכן או העיצוב</div>
 <article id="results"><small>02 / PYTHON + KERAS</small><h2><strong>99%</strong> TEST <i>accuracy.</i></h2>
 <p>1,000 students · 800 training · 200 testing</p>
 <table><tr><th>Model</th><th>Train</th><th>Test</th><th>Params</th></tr>
@@ -68,7 +68,7 @@ footer{padding:3vw 7vw 6vw}
 <tr><td>Gryffindor Net</td><td>98.9%</td><td>99%</td><td>37</td></tr></table>
 <p>These are reported model results. The interactive hat uses a separate fixed sigmoid formula and assigns Gryffindor at 50% or higher.</p>
 <h2>THE <i>recipe.</i></h2><dl><dt>Learning rate</dt><dd>0.1</dd><dt>Epochs</dt><dd>100</dd><dt>Hidden layer</dt><dd>6 neurons · ReLU</dd><dt>Optimizer</dt><dd>SGD</dd><dt>Output</dt><dd>Sigmoid</dd><dt>Loss</dt><dd>binary_crossentropy</dd></dl></article></main>
-<footer>Daniel Dabach <span>Hogwarts ✦ Gryffindor</span></footer>
+<footer>Daniel Dabah <span>Hogwarts ✦ Gryffindor</span></footer>
 <script>
 const $=s=>document.querySelector(s),form=$('form');
 form.innerHTML=['Bravery & chivalry','Dueling & defense','Quidditch flying','Cunning & ambition'].map((x,i)=>'<label>'+x+'<output></output><input type="range" min="0" max="100" value="'+[85,80,75,35][i]+'"></label>').join('');
